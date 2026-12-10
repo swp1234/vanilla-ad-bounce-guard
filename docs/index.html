@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>vanilla-ad-bounce-guard — Anti-Bot &amp; 0s Direct Bounce Ad Loader Guard</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; background: #090d16; color: #f8fafc; margin: 0; padding: 32px 20px; line-height: 1.6; }
+    .wrap { max-width: 760px; margin: 0 auto; }
+    h1 { margin: 0 0 10px; font-size: 28px; }
+    p { color: #94a3b8; }
+    .card { background: #111827; border: 1px solid rgba(148,163,184,.2); border-radius: 14px; padding: 20px; margin: 20px 0; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin: 16px 0; }
+    button { min-height: 44px; padding: 10px 14px; border-radius: 10px; border: 1px solid rgba(99,102,241,.4); background: #1e293b; color: #f8fafc; font-weight: 600; cursor: pointer; }
+    button:hover { background: #312e81; }
+    pre { background: #020617; padding: 14px; border-radius: 10px; overflow-x: auto; font-size: 13px; color: #38bdf8; }
+    a { color: #38bdf8; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>vanilla-ad-bounce-guard</h1>
+    <p>Zero-dependency policy evaluator preventing localhost pollution, automated browser requests, and 0-second direct-bounce dilution on ad scripts.</p>
+    <div class="card">
+      <strong>Interactive Policy Simulator</strong>
+      <div class="grid">
+        <button data-preset="local">Localhost 127.0.0.1</button>
+        <button data-preset="bot">Headless / WebDriver</button>
+        <button data-preset="directDesktop">Direct Desktop (0s)</button>
+        <button data-preset="directMobile">Direct Mobile (0s)</button>
+        <button data-preset="organic">Organic Search</button>
+      </div>
+      <pre id="out">Click a traffic preset above to inspect the guard decision.</pre>
+    </div>
+    <p>Extracted from production reliability work on <a href="https://dopabrain.com/portal/tools/wellness-lab.html">DopaBrain Mental Wellness Lab</a>, <a href="https://dopabrain.com/stress-check/">Stress Check</a>, and <a href="https://dopabrain.com/hsp-test/">HSP Test</a>.</p>
+  </div>
+  <script type="module">
+    const PRESETS = {
+      local: { hostname: '127.0.0.1', protocol: 'http:', referrer: '', innerWidth: 1440, navigator: { webdriver: false } },
+      bot: { hostname: 'dopabrain.com', protocol: 'https:', referrer: '', innerWidth: 1440, navigator: { webdriver: true, userAgent: 'HeadlessChrome/131' } },
+      directDesktop: { hostname: 'dopabrain.com', protocol: 'https:', referrer: '', innerWidth: 1440, navigator: { webdriver: false, userAgent: 'Chrome/131' } },
+      directMobile: { hostname: 'dopabrain.com', protocol: 'https:', referrer: '', innerWidth: 390, coarsePointer: true, navigator: { webdriver: false, userAgent: 'Mobile Safari' } },
+      organic: { hostname: 'dopabrain.com', protocol: 'https:', referrer: 'https://www.bing.com/', innerWidth: 1440, navigator: { webdriver: false, userAgent: 'Chrome/131' } }
+    };
+    const out = document.getElementById('out');
+    function evalLocal(env) {
+      if (['localhost', '127.0.0.1', '0.0.0.0', '::1', ''].includes(env.hostname)) return { decision: 'block', delayMs: 0, reason: 'local_preview_host' };
+      if (env.navigator?.webdriver || /HeadlessChrome|Playwright|Puppeteer|Selenium/i.test(env.navigator?.userAgent || '')) return { decision: 'block', delayMs: 0, reason: 'automated_browser_guard' };
+      if (!env.referrer) {
+        const mob = env.coarsePointer || env.innerWidth < 768;
+        return { decision: 'delay', delayMs: mob ? 2500 : 6000, reason: mob ? 'direct_mobile_bounce_guard' : 'direct_desktop_bounce_guard' };
+      }
+      return { decision: 'load', delayMs: 0, reason: 'immediate' };
+    }
+    document.querySelectorAll('button[data-preset]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const env = PRESETS[btn.dataset.preset];
+        out.textContent = JSON.stringify({ input: env, policy: evalLocal(env) }, null, 2);
+      });
+    });
+  </script>
+</body>
+</html>

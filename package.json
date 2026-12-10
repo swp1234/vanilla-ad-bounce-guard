@@ -1,0 +1,38 @@
+{
+  "name": "vanilla-ad-bounce-guard",
+  "version": "1.0.0",
+  "description": "Zero-dependency client-side guard that protects AdSense/ad scripts from localhost test pollution, headless bots, and 0-second direct bounce traffic.",
+  "type": "module",
+  "main": "./src/index.js",
+  "types": "./src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "default": "./src/index.js"
+    }
+  },
+  "files": [
+    "src/",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  },
+  "keywords": [
+    "adsense",
+    "anti-bot",
+    "vanilla-js",
+    "web-performance",
+    "zero-dependencies",
+    "monetization",
+    "rpm-optimization"
+  ],
+  "author": "DopaBrain (swp1234)",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/swp1234/vanilla-ad-bounce-guard.git"
+  },
+  "homepage": "https://dopabrain.com/vanilla-ad-bounce-guard/"
+}
